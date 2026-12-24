@@ -80,6 +80,7 @@
       <div class="hero-actions">
         <a class="btn btn-primary" href="mailto:optimarandomdreams@gmail.com">Get in touch</a>
         <button class="btn" onclick="window.print()">Download CV</button>
+        <a class="btn" href="official-document-templates.pdf" target="_blank" rel="noopener">Official Document Template <span aria-hidden="true">↗</span><span class="sr-only">(PDF, opens in a new tab)</span></a>
       </div>
     </div>
   </div>
@@ -268,6 +269,17 @@
   </div>
 </div>
 
+<!-- Visitor counter: the number is filled in by the script at the end of the page -->
+<section class="visitors" aria-label="Visitor counter">
+  <div class="wrap visitors-inner">
+    <span class="visitors-text">This site has welcomed</span>
+    <span class="odometer" id="odometer" role="img" aria-label="Visitor count loading">
+      <span class="digit">-</span><span class="digit">-</span><span class="digit">-</span><span class="digit">-</span><span class="digit">-</span><span class="digit">-</span>
+    </span>
+    <span class="visitors-text">visitors</span>
+  </div>
+</section>
+
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <span>&copy; <span id="year"></span> Md. Anwarul Haque · Sylhet, Bangladesh</span>
@@ -289,6 +301,69 @@
   } else {
     document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
   }
+
+  // Visitor counter. GitHub Pages can't store data, so the total lives on Abacus,
+  // a free counting service (https://github.com/JasonLovesDoggo/abacus).
+  // "hit" adds one and returns the total; "get" only reads it. Each browser is
+  // counted once. If the service is unreachable the display stays on dashes.
+  (async () => {
+    const API = "https://abacus.jasoncameron.dev";
+    const COUNTER = "optimarandomdreams-tech-myself/visitors";
+    const SEEN = "visitor-counted";
+    const box = document.getElementById("odometer");
+    const isLocal = ["", "localhost", "127.0.0.1"].includes(location.hostname);
+
+    // localStorage throws when the browser blocks site data
+    let seen = false;
+    try { seen = localStorage.getItem(SEEN) === "1"; } catch {}
+
+    const ask = async (action) => {
+      const res = await fetch(`${API}/${action}/${COUNTER}`, { cache: "no-store" });
+      if (!res.ok) throw Object.assign(new Error("counter: " + res.status), { status: res.status });
+      const { value } = await res.json();
+      if (!Number.isSafeInteger(value) || value < 0) throw new Error("counter: bad value");
+      return value;
+    };
+    const hit = async () => {
+      const value = await ask("hit");
+      try { localStorage.setItem(SEEN, "1"); } catch {}
+      return value;
+    };
+
+    let total;
+    try {
+      if (isLocal) total = await ask("get");   // previews never add to the total
+      else if (!seen) total = await hit();
+      else total = await ask("get").catch((e) => {
+        if (e.status === 404) return hit();    // counter expired: start it again
+        throw e;
+      });
+    } catch {
+      box.setAttribute("aria-label", "Visitor count unavailable");
+      return;
+    }
+
+    box.setAttribute("aria-label", total.toLocaleString("en"));
+    box.replaceChildren(...String(total).padStart(6, "0").split("").map((n, i) => {
+      const digit = document.createElement("span");
+      const reel = document.createElement("span");
+      digit.className = "digit";
+      reel.className = "reel";
+      reel.textContent = "0123456789".split("").join("\n");
+      reel.style.setProperty("--n", n);
+      reel.style.setProperty("--i", i);
+      digit.append(reel);
+      return digit;
+    }));
+
+    // Roll the digits when the bar scrolls into view
+    const roll = () => box.classList.add("rolled");
+    if (!("IntersectionObserver" in window)) return roll();
+    const seenBar = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { roll(); seenBar.disconnect(); }
+    });
+    seenBar.observe(box);
+  })();
 </script>
 
 </body>
