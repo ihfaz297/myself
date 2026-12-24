@@ -300,10 +300,50 @@ section { margin-bottom: clamp(36px, 5vw, 52px); scroll-margin-top: 76px; }
   background: var(--surface); color: var(--muted); font-size: 0.78rem;
 }
 
+/* ---------- Visitor counter ---------- */
+
+.visitors {
+  margin: clamp(44px, 6vw, 72px) 0 0; padding: 22px 0;
+  /* deliberately dark in both colour schemes, like an old odometer */
+  background: #0d1520; border-top: 2px solid #cfa963; border-bottom: 2px solid #cfa963;
+}
+.visitors-inner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px;
+}
+.visitors-text {
+  font-family: "Courier New", Courier, monospace; font-weight: 700; font-size: 0.86rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: #cfa963;
+}
+.odometer {
+  display: inline-flex; gap: 3px; padding: 6px; border-radius: 6px;
+  background: #000; border: 1px solid #4a4030;
+  box-shadow: inset 0 0 10px #000, 0 0 18px rgba(255, 176, 0, .18);
+  font: 700 1.9rem/46px "Courier New", Courier, monospace;
+  color: #ffb000; text-shadow: 0 0 8px rgba(255, 176, 0, .65);
+}
+.digit {
+  position: relative; width: 32px; height: 46px; overflow: hidden; text-align: center;
+  border-radius: 3px; background: #1c1710;
+}
+/* shading that makes each digit look like a curved drum */
+.digit::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(rgba(0,0,0,.7), transparent 32%, transparent 68%, rgba(0,0,0,.7));
+}
+.reel {
+  display: block; white-space: pre;
+  transition: transform 1.4s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 110ms);
+}
+.rolled .reel { transform: translateY(calc(var(--n) * -46px)); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
 /* ---------- Footer ---------- */
 
 .site-footer {
-  margin-top: clamp(44px, 6vw, 72px); border-top: 1px solid var(--rule);
   padding: 26px 0 44px; color: var(--muted); font-size: 0.85rem;
 }
 .footer-inner { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
@@ -316,6 +356,7 @@ section { margin-bottom: clamp(36px, 5vw, 52px); scroll-margin-top: 76px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
+  .reel { transition: none; }
   .card:hover, .btn:hover { transform: none; }
 }
 
@@ -348,7 +389,7 @@ section { margin-bottom: clamp(36px, 5vw, 52px); scroll-margin-top: 76px; }
 
   body { font-size: 10.5pt; line-height: 1.45; }
 
-  .site-nav, .hero-actions, .ad-slot, .site-footer .btn { display: none !important; }
+  .site-nav, .hero-actions, .ad-slot, .visitors, .site-footer .btn { display: none !important; }
 
   /* @page supplies the margins, so the container padding comes off */
   .wrap { padding-left: 0; padding-right: 0; }
